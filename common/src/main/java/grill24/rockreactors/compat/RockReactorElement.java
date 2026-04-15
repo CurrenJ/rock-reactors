@@ -8,7 +8,7 @@ import io.github.currenj.gelatinui.gui.UIElement;
 import io.github.currenj.gelatinui.gui.UIScreen;
 import io.github.currenj.gelatinui.gui.components.*;
 import io.github.currenj.gelatinui.gui.effects.WanderEffect;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -48,7 +48,7 @@ public class RockReactorElement extends VBox {
 
         // Create arrow
         SpriteRectangle<SpriteRectangle.SpriteRectangleImpl> arrow = UI.spriteRectangle(16, 16,
-                        ResourceLocation.fromNamespaceAndPath(RockReactors.MOD_ID, "textures/arrow.png"));
+                        Identifier.fromNamespaceAndPath(RockReactors.MOD_ID, "textures/arrow.png"));
         hoverScale(arrow, 1.5f);
         interactionitems.addChild(arrow);
 
@@ -76,7 +76,7 @@ public class RockReactorElement extends VBox {
     }
 
     private SpriteRectangle.SpriteRectangleImpl createTooltip(ItemStack itemStack) {
-        final ResourceLocation panelTex = ResourceLocation.fromNamespaceAndPath(GelatinUi.MOD_ID, "textures/gui/panel.png");
+        final Identifier panelTex = Identifier.fromNamespaceAndPath(GelatinUi.MOD_ID, "textures/gui/panel.png");
         SpriteRectangle.SpriteRectangleImpl tooltip = UI
                 .spriteRectangle(16, 16, UI.rgb(0, 0, 0))
                 .padding(5, 5)

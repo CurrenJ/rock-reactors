@@ -6,8 +6,10 @@ import io.github.currenj.gelatinui.GelatinUIScreen;
 import io.github.currenj.gelatinui.gui.GelatinMenu;
 import io.github.currenj.gelatinui.gui.UI;
 import io.github.currenj.gelatinui.gui.components.VBox;
-import net.minecraft.client.gui.GuiGraphics;
+
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -39,14 +41,12 @@ public class InteractionsScreen extends GelatinUIScreen<GelatinMenu> {
                 .fillHeight(true)
                 .padding(10).spacing(5);
 
-        Optional<HolderLookup.RegistryLookup<FluidInteractionData>> fluidInteractionLookup = this.minecraft.level.registryAccess().lookup(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
-        fluidInteractionLookup.ifPresent(lookup -> {
-            lookup.listElements().forEach(holder -> {
+        Registry<FluidInteractionData> fluidInteractionLookup = this.minecraft.level.registryAccess().lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
+        fluidInteractionLookup.listElements().forEach(holder -> {
                 FluidInteractionData data = holder.value();
                 RockReactorElement el = new RockReactorElement(this.uiScreen, data);
 
                 hBox.addChild(el);
-            });
         });
 
         outerVBox.addChild(hBox);
@@ -54,19 +54,16 @@ public class InteractionsScreen extends GelatinUIScreen<GelatinMenu> {
     }
 
     @Override
-    protected void renderContent(GuiGraphics guiGraphics, int i, int i1, float v) {
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
+            return true;
+        }
 
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean anyPressed = super.keyPressed(keyCode, scanCode, modifiers);
-
-        if (keyCode == 54) {
+        if (event.key() == 54) {
             this.outerVBox.scaleToHeight(this.height);
             return true;
-        } else {
-            return false;
         }
+
+        return false;
     }
 }

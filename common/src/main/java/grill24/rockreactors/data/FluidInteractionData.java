@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -56,7 +56,7 @@ public class FluidInteractionData {
             this.resultBlock = null;
             this.disabled = true;
         } else {
-            ResourceLocation blockId = ResourceLocation.tryParse(resultString);
+            Identifier blockId = Identifier.tryParse(resultString);
             if (blockId != null) {
                 this.resultBlock = BuiltInRegistries.BLOCK.getOptional(blockId).orElse(null);
                 this.disabled = false;

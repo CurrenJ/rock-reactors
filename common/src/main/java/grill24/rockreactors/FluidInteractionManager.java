@@ -42,7 +42,7 @@ public class FluidInteractionManager {
      * @return List of all enabled fluid interactions
      */
     public static List<FluidInteractionData> getInteractions(RegistryAccess registryAccess) {
-        Registry<FluidInteractionData> registry = registryAccess.registryOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
+        Registry<FluidInteractionData> registry = registryAccess.lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
         List<FluidInteractionData> interactions = new ArrayList<>();
         registry.forEach(interaction -> {
             if (!interaction.isDisabled()) {

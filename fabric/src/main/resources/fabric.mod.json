@@ -31,9 +31,9 @@
   ],
   "accessWidener": "rockreactors.accesswidener",
   "depends": {
-    "fabricloader": ">=0.17.2",
+    "fabricloader": ">=0.19.1",
     "minecraft": "${mod_fabric_minecraft_version}",
-    "java": ">=21",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {

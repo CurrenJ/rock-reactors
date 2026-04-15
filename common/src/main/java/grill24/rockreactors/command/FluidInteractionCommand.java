@@ -12,11 +12,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-import java.util.List;
 
 /**
  * Command to dump all registered fluid interactions.
@@ -26,7 +26,7 @@ public class FluidInteractionCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("fluidinteractions")
-                .requires(source -> source.hasPermission(2)) // Requires operator permission
+                .requires(source -> source.permissions().hasPermission(Permissions.CHAT_SEND_COMMANDS))
                 .executes((context) -> listInteractionsSimple(context.getSource()))
                 .then(Commands.literal("verbose").executes(FluidInteractionCommand::listInteractionsVerbose))
         );
@@ -35,11 +35,11 @@ public class FluidInteractionCommand {
     public static int listInteractionsSimple(CommandSourceStack source) {
         try {
             Registry<FluidInteractionData> registry = source.registryAccess()
-                .registryOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
+                .lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
 
             int count = 0;
             for (var entry : registry.entrySet()) {
-                ResourceLocation id = entry.getKey().location();
+                Identifier id = entry.getKey().identifier();
                 FluidInteractionData data = entry.getValue();
 
                 // Skip disabled interactions
@@ -60,7 +60,7 @@ public class FluidInteractionCommand {
                 source.sendSuccess(() -> message
                         .withStyle(style -> style
                                 .withColor(ChatFormatting.AQUA)
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(id.toString())))
+                                .withHoverEvent(new HoverEvent.ShowText(Component.literal(id.toString())))
                         ), false);
             }
 
@@ -83,7 +83,7 @@ public class FluidInteractionCommand {
 
         try {
             Registry<FluidInteractionData> registry = source.registryAccess()
-                .registryOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
+                .lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
 
             // Header
             source.sendSuccess(() -> Component.literal("=== Fluid Interactions Registry ===")
@@ -91,7 +91,7 @@ public class FluidInteractionCommand {
 
             int count = 0;
             for (var entry : registry.entrySet()) {
-                ResourceLocation id = entry.getKey().location();
+                Identifier id = entry.getKey().identifier();
                 FluidInteractionData data = entry.getValue();
 
                 // Skip disabled interactions
@@ -176,19 +176,9 @@ public class FluidInteractionCommand {
      * @return
      */
     private static MutableComponent hoverItem(MutableComponent component, ItemStack item) {
-        try {
-            Class<?> tooltipClass = Class.forName("io.github.currenj.gelatinui.tooltip.ItemStacksTooltip");
-            Class<?> infoClass = Class.forName("io.github.currenj.gelatinui.tooltip.ItemStacksInfo");
-
-            Object action = tooltipClass.getField("SHOW_ITEM_STACKS").get(null);
-            Object info = infoClass.getConstructor(List.class).newInstance(List.of(item));
-
-            HoverEvent hoverEvent = new HoverEvent((HoverEvent.Action) action, info);
-            return component.withStyle(style -> style.withHoverEvent(hoverEvent));
-        } catch (Exception e) {
-            // Fallback - no hover event
-            return component;
-        }
+        // Custom HoverEvent.Action injection removed in MC 26.1 (Action is a final enum).
+        // GelatinUI 1.0.18 confirms SHOW_ITEM_STACKS is no longer available.
+        return component;
     }
 
     private static Component formatCondition(FluidInteractionData data) {

@@ -108,3 +108,4 @@ run-data
 
 repo
 /debug_src/
+.claude/settings.local.json

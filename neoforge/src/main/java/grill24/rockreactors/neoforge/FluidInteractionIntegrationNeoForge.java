@@ -22,7 +22,7 @@ public class FluidInteractionIntegrationNeoForge {
 
     private static void registerFluidInteractions(MinecraftServer server) {
         try {
-            Registry<FluidInteractionData> registry = server.registryAccess().registryOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
+            Registry<FluidInteractionData> registry = server.registryAccess().lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
 
             registry.forEach(interaction -> {
                 if (!interaction.isDisabled()) {
