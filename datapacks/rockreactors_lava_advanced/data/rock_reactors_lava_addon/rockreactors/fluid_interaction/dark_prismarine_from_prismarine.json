@@ -1,5 +1,6 @@
 {
-  "fluid_type": "lava_source",
+  "fluid": "minecraft:lava",
+  "fluid_match": "source",
   "condition": {
     "type": "adjacent_block",
     "block": "minecraft:prismarine"

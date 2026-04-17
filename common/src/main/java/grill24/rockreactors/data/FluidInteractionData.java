@@ -7,10 +7,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -21,9 +22,23 @@ import java.util.Optional;
  * Data-driven representation of a fluid interaction that can be loaded from JSON.
  */
 public class FluidInteractionData {
+
+    public enum FluidMatchType {
+        SOURCE, FLOWING, ANY;
+
+        public static FluidMatchType fromString(String s) {
+            return switch (s.toLowerCase()) {
+                case "source" -> SOURCE;
+                case "flowing" -> FLOWING;
+                default -> ANY;
+            };
+        }
+    }
+
     public static final Codec<FluidInteractionData> CODEC = RecordCodecBuilder.create(instance ->
         instance.group(
-            Codec.STRING.fieldOf("fluid_type").forGetter(data -> data.fluidType),
+            BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(data -> data.fluid),
+            Codec.STRING.optionalFieldOf("fluid_match", "any").forGetter(data -> data.fluidMatch.name().toLowerCase()),
             InteractionConditionData.CODEC.fieldOf("condition").forGetter(data -> data.condition),
             Codec.STRING.fieldOf("result").forGetter(data -> data.resultString),
             Codec.floatRange(0.0f, 1.0f).optionalFieldOf("consume_chance", 0.0f).forGetter(data -> data.consumeChance),
@@ -33,7 +48,9 @@ public class FluidInteractionData {
         ).apply(instance, FluidInteractionData::new)
     );
 
-    private final String fluidType;
+    private final Fluid fluid;
+    private final FluidMatchType fluidMatch;
+    private final Block fluidBlock; // legacy block shared by source + flowing variants of this fluid
     private final InteractionConditionData condition;
     private final String resultString;
     private final Block resultBlock;
@@ -43,8 +60,10 @@ public class FluidInteractionData {
     private final int replaceRadius;
     private final float successChance;
 
-    public FluidInteractionData(String fluidType, InteractionConditionData condition, String resultString, float consumeChance, boolean replaceAdjacent, int replaceRadius, float successChance) {
-        this.fluidType = fluidType;
+    public FluidInteractionData(Fluid fluid, String fluidMatch, InteractionConditionData condition, String resultString, float consumeChance, boolean replaceAdjacent, int replaceRadius, float successChance) {
+        this.fluid = fluid;
+        this.fluidMatch = FluidMatchType.fromString(fluidMatch);
+        this.fluidBlock = fluid.defaultFluidState().createLegacyBlock().getBlock();
         this.condition = condition;
         this.resultString = resultString;
         this.consumeChance = consumeChance;
@@ -72,11 +91,13 @@ public class FluidInteractionData {
     }
 
     private boolean testFluidType(FluidState fluidState) {
-        return switch (fluidType) {
-            case "lava_source" -> fluidState.is(net.minecraft.tags.FluidTags.LAVA) && fluidState.isSource();
-            case "lava_flowing" -> fluidState.is(net.minecraft.tags.FluidTags.LAVA) && !fluidState.isSource();
-            case "any_lava" -> fluidState.is(net.minecraft.tags.FluidTags.LAVA);
-            default -> false;
+        // Source and flowing variants of the same fluid both map to the same legacy block.
+        // Compare via that block so "minecraft:lava" matches both source and flowing lava.
+        if (fluidState.isEmpty() || fluidState.createLegacyBlock().getBlock() != fluidBlock) return false;
+        return switch (fluidMatch) {
+            case SOURCE -> fluidState.isSource();
+            case FLOWING -> !fluidState.isSource();
+            case ANY -> true;
         };
     }
 
@@ -88,8 +109,12 @@ public class FluidInteractionData {
         return disabled;
     }
 
-    public String getFluidType() {
-        return fluidType;
+    public Fluid getFluid() {
+        return fluid;
+    }
+
+    public FluidMatchType getFluidMatch() {
+        return fluidMatch;
     }
 
     public InteractionConditionData getCondition() {
@@ -119,19 +144,12 @@ public class FluidInteractionData {
     // ----- Convenience methods for UI representation -----
 
     public MutableComponent getFluidText() {
-        return switch (fluidType) {
-            case "lava_source", "any_lava", "lava_flowing" -> Component.translatable(Blocks.LAVA.getDescriptionId());
-            case "water_source", "any_water", "water_flowing" -> Component.translatable(Blocks.WATER.getDescriptionId());
-            default -> Component.literal(fluidType);
-        };
+        return Component.translatable(fluid.defaultFluidState().createLegacyBlock().getBlock().getDescriptionId());
     }
 
     public ItemStack getFluidItemStackRepresentation() {
-        return switch (fluidType) {
-            case "lava_source", "lava_flowing", "any_lava" -> new ItemStack(net.minecraft.world.item.Items.LAVA_BUCKET);
-            case "water_source", "water_flowing", "any_water" -> new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET);
-            default -> ItemStack.EMPTY;
-        };
+        Item bucket = fluid.getBucket();
+        return bucket != Items.AIR ? new ItemStack(bucket) : ItemStack.EMPTY;
     }
 
     /**

@@ -76,6 +76,8 @@ shadowJar {
     archiveClassifier = null
 }
 
+assemble.dependsOn shadowJar
+
 // neoforge/build.gradle
 sourceSets.main.resources.srcDir("src/main/generated")
 

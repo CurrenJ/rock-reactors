@@ -103,7 +103,7 @@ public class FluidInteractionCommand {
 
                 // Build message using Components
                 MutableComponent message = Component.literal("[" + id + "] ")
-                        .append(data.getFluidType() + " + ")
+                        .append(data.getFluidText() + " + ")
                         .append(formatCondition(data, true))
                         .append(" -> ")
                         .append(hoverItem(Component.translatable(data.getResultBlock().getDescriptionId()), new ItemStack(data.getResultBlock())));

@@ -7,13 +7,9 @@ import io.github.currenj.gelatinui.gui.GelatinMenu;
 import io.github.currenj.gelatinui.gui.UI;
 import io.github.currenj.gelatinui.gui.components.VBox;
 
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-
-import java.util.Optional;
 
 public class InteractionsScreen extends GelatinUIScreen<GelatinMenu> {
 
@@ -21,24 +17,21 @@ public class InteractionsScreen extends GelatinUIScreen<GelatinMenu> {
         super(menu, inventory, Component.literal(""));
     }
 
-    private VBox outerVBox;
-
     @Override
     protected void buildUI() {
         if (this.minecraft == null || this.minecraft.level == null) {
             return;
         }
 
-        outerVBox = UI.vbox()
+        this.uiScreen.setScrollSensitivity(3f);
+
+        VBox root = UI.vbox()
                 .alignment(VBox.Alignment.CENTER)
                 .padding(10).spacing(10)
-                .fillWidth(true)
-                .fillHeight(true)
-                .scaleToHeight(this.height);
+                .fillWidth(true);
 
         VBox hBox = UI.vbox()
                 .alignment(VBox.Alignment.CENTER)
-                .fillHeight(true)
                 .padding(10).spacing(5);
 
         Registry<FluidInteractionData> fluidInteractionLookup = this.minecraft.level.registryAccess().lookupOrThrow(FluidInteractionRegistry.FLUID_INTERACTION_REGISTRY_KEY);
@@ -49,21 +42,7 @@ public class InteractionsScreen extends GelatinUIScreen<GelatinMenu> {
                 hBox.addChild(el);
         });
 
-        outerVBox.addChild(hBox);
-        this.uiScreen.setRoot(outerVBox);
-    }
-
-    @Override
-    public boolean keyPressed(KeyEvent event) {
-        if (super.keyPressed(event)) {
-            return true;
-        }
-
-        if (event.key() == 54) {
-            this.outerVBox.scaleToHeight(this.height);
-            return true;
-        }
-
-        return false;
+        root.addChild(hBox);
+        this.uiScreen.setRoot(root);
     }
 }

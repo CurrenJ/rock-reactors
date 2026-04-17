@@ -1,5 +1,6 @@
 {
-  "fluid_type": "lava_flowing",
+  "fluid": "minecraft:lava",
+  "fluid_match": "flowing",
   "condition": {
     "type": "adjacent_block",
     "block": "minecraft:clay"

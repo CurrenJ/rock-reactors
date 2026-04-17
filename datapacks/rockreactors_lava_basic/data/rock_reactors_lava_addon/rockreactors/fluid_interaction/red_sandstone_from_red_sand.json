@@ -1,5 +1,5 @@
 {
-  "fluid_type": "any_lava",
+  "fluid": "minecraft:lava",
   "condition": {
     "type": "adjacent_block",
     "block": "minecraft:red_sand"

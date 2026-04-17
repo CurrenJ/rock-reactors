@@ -10,7 +10,6 @@ import io.github.currenj.gelatinui.gui.components.*;
 import io.github.currenj.gelatinui.gui.effects.WanderEffect;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class RockReactorElement extends VBox {
     private UIScreen screen;
@@ -23,10 +22,7 @@ public class RockReactorElement extends VBox {
         this.padding(5).spacing(3);
 
         // Get fluid item
-        ItemStack fluidItem = switch (interactionData.getFluidType()) {
-            case "lava_source", "lava_flowing", "any_lava" -> new ItemStack(Items.LAVA_BUCKET);
-            default -> ItemStack.EMPTY;
-        };
+        ItemStack fluidItem = interactionData.getFluidItemStackRepresentation();
 
         // Get condition item
         ItemStack conditionItem = interactionData.getCondition().getBlock()
@@ -53,7 +49,12 @@ public class RockReactorElement extends VBox {
         interactionitems.addChild(arrow);
 
         // Create output
-        ItemRenderer<ItemRenderer.ItemRendererImpl> outputRenderer = createItemRenderer(resultItem);
+        ItemRenderer<ItemRenderer.ItemRendererImpl> outputRenderer = UI.itemRenderer(resultItem);
+        hoverScale(outputRenderer, 1.5f);
+        String conditionName = interactionData.getCondition().getBlock()
+                .map(block -> block.getName().getString())
+                .orElse("block");
+        outputRenderer.tooltip(screen, createResultTooltip(resultItem, interactionData.getConsumeChance(), conditionName));
         WanderEffect wanderEffect = new WanderEffect();
         wanderEffect.setRadius(2f);
         wanderEffect.setSpeed(1f);
@@ -73,6 +74,30 @@ public class RockReactorElement extends VBox {
         element.onMouseEnter(e -> element.setTargetScale(scale, true));
         element.onMouseExit(e -> element.setTargetScale(1.0f, true));
         return element;
+    }
+
+    private VBox createResultTooltip(ItemStack itemStack, float consumeChance, String conditionName) {
+        final Identifier panelTex = Identifier.fromNamespaceAndPath(GelatinUi.MOD_ID, "textures/gui/panel.png");
+        SpriteData panelSprite = SpriteData
+                .texture(panelTex)
+                .uv(0, 0, 15, 15)
+                .textureSize(16, 16)
+                .slice(11, 4, 7, 8)
+                .tileScale(1f)
+                .renderMode(SpriteRenderMode.TILE);
+
+        VBox tooltipBox = UI.vbox().padding(5).spacing(2).backgroundSprite(panelSprite);
+        tooltipBox.addChild(UI.spriteRectangle(16, 8, 0x00000000)
+                .autoSize(true)
+                .text(itemStack.getHoverName().getString(), UI.rgb(255, 255, 255)));
+
+        if (consumeChance > 0f) {
+            tooltipBox.addChild(UI.spriteRectangle(16, 8, 0x00000000)
+                    .autoSize(true)
+                    .text("Consumes " + conditionName + ": " + (consumeChance * 100 < 1f ? String.format("%.1f", consumeChance * 100) : Math.round(consumeChance * 100)) + "%", UI.rgb(255, 200, 50)));
+        }
+
+        return tooltipBox;
     }
 
     private SpriteRectangle.SpriteRectangleImpl createTooltip(ItemStack itemStack) {

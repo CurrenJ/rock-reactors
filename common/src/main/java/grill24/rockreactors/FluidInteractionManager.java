@@ -61,14 +61,12 @@ public class FluidInteractionManager {
                                                   net.minecraft.world.level.material.FluidState currentState) {
         List<FluidInteractionData> interactions = getInteractions(level.registryAccess());
 
-        if (currentState.is(net.minecraft.tags.FluidTags.LAVA)) {
-            for (net.minecraft.core.Direction direction : net.minecraft.world.level.block.LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
-                net.minecraft.core.BlockPos adjacentPos = currentPos.relative(direction.getOpposite());
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+            net.minecraft.core.BlockPos adjacentPos = currentPos.relative(direction);
 
-                for (FluidInteractionData interaction : interactions) {
-                    if (interaction.shouldInteract(level, currentPos, adjacentPos, currentState)) {
-                        return new InteractionResult(interaction, adjacentPos);
-                    }
+            for (FluidInteractionData interaction : interactions) {
+                if (interaction.shouldInteract(level, currentPos, adjacentPos, currentState)) {
+                    return new InteractionResult(interaction, adjacentPos);
                 }
             }
         }
@@ -104,14 +102,12 @@ public class FluidInteractionManager {
                                                                                      net.minecraft.world.level.block.state.BlockState adjacentState) {
         net.minecraft.world.level.material.FluidState fluidState = level.getFluidState(pos);
 
-        if (fluidState.is(net.minecraft.tags.FluidTags.LAVA)) {
-            for (net.minecraft.core.Direction direction : net.minecraft.world.level.block.LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
-                net.minecraft.core.BlockPos adjacentPos = pos.relative(direction.getOpposite());
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+            net.minecraft.core.BlockPos adjacentPos = pos.relative(direction);
 
-                FluidInteractionData interaction =  findInteraction(level, pos, adjacentPos, fluidState);
-                if (interaction != null) {
-                    return interaction.getResult();
-                }
+            FluidInteractionData interaction = findInteraction(level, pos, adjacentPos, fluidState);
+            if (interaction != null) {
+                return interaction.getResult();
             }
         }
 

@@ -72,6 +72,8 @@ shadowJar {
     archiveClassifier = null
 }
 
+assemble.dependsOn shadowJar
+
 loom {
     mixin {
         defaultRefmapName = 'rockreactors.refmap.json'
